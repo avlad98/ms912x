@@ -16,7 +16,10 @@
 #include <linux/types.h>
 #include <linux/usb.h>
 
+#include <linux/version.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
 #include <drm/clients/drm_client_setup.h>
+#endif
 #include <drm/drm_atomic.h>
 #include <drm/drm_atomic_helper.h>
 #include <drm/drm_atomic_state_helper.h>
@@ -442,7 +445,11 @@ static int ms91xx_usb_probe(struct usb_interface *interface,
 	if (ret)
 		goto err_free_urbs;
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
 	drm_client_setup(dev, NULL);
+#else
+	drm_fbdev_shmem_setup(dev, 0);
+#endif
 
 	return 0;
 
